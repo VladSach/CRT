@@ -2,9 +2,6 @@
 
 #include "math/crtmath.h"
 
-#include <vector>
-#include <sstream>
-
 namespace crt {
 
 vec3f shader(u32 x, u32 y);
@@ -12,8 +9,6 @@ vec3f shader(u32 x, u32 y);
 static struct RenderContext {
     vec2f resolution;
     // f32 aspect_ratio;
-
-    std::vector<vec3f> rays;
 } ctx;
 
 void init(u32 width, u32 height)
@@ -36,15 +31,6 @@ void render(Image &canvas)
             canvas.buffer[row * canvas.width + col] = shader(col, row);
         }
     }
-
-    std::stringstream ss;
-    ss << "Rays fired:\n";
-    for (u32 i = 0; i < ctx.rays.size(); ++i) {
-        vec3f &ray = ctx.rays.at(i);
-        ss << i << ". Origin: (0, 0, 0), Direction: ("
-                  << ray.x << ", " << ray.y << ", " << ray.z << ")\n";
-    }
-    std::cout << ss.str();
 }
 
 // Techically not a shader though
@@ -63,8 +49,6 @@ vec3f shader(u32 x, u32 y)
 
     vec3f ray = { uv.x, uv.y, -1.f };
     ray = normalize(ray);
-
-    ctx.rays.push_back(ray);
 
     out = { abs(ray.x), abs(ray.y), 1.f };
     // out = { uv.x, uv.y, 0.f };

@@ -1,8 +1,6 @@
 # Chaos Ray Tracer
-## Homework 3 - Rays
-The **task** for this homework was to render uv coordinates and store ray directions.
+## Homework 4 - Triangle 01
+This homework was more theoretical. **Task** was to add a triangle representation to the code and solve some vector math.
 
-Turns out I actually did 90% of this homework while doing the previous one~
-
-![HW3 Task 3](assets/showcase/hw3.png)
-_Visualized Ray Directions_
+![HW4 Task 2 & 3](assets/showcase/hw4.png)
+_Solutions_
