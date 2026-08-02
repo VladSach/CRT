@@ -8,6 +8,9 @@ namespace crt {
 struct Vertex {
     vec3f pos;
 
+    constexpr Vertex (const vec3f &v) : pos(v) {}
+    constexpr Vertex (f32 a, f32 b, f32 c) : pos({ a, b, c }) {}
+
     constexpr b8 operator ==(const Vertex &other) const {
         return (
             this->pos == other.pos
