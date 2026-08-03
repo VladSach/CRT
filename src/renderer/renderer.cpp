@@ -8,11 +8,16 @@
 
 namespace crt {
 
-vec3f shader(u32 x, u32 y);
+vec3f shader(u32 x, u32 y, const DrawContext &world);
 
 static struct RenderContext {
     vec2f resolution;
-    // f32 aspect_ratio;
+    f32 aspect_ratio;
+
+    struct FrameData {
+        vec3f cam_pos;
+        mat3f cam_rot;
+    } frame_data;
 } ctx;
 
 void init(u32 width, u32 height)
@@ -20,7 +25,8 @@ void init(u32 width, u32 height)
     ctx.resolution[0] = static_cast<f32>(width);
     ctx.resolution[1] = static_cast<f32>(height);
 
-    // ctx.aspect_ratio = width / height;
+    // TODO: add check what side is bigger
+    ctx.aspect_ratio = ctx.resolution[0] / ctx.resolution[1];
 }
 
 void deinit()
@@ -28,51 +34,24 @@ void deinit()
     // This page intentionally left blank.
 }
 
-void render(Image &canvas)
+void render(Image &canvas, const DrawContext &world)
 {
     for (u32 row = 0; row < canvas.height; ++row) {
         for (u32 col = 0; col < canvas.width; ++col) {
-            canvas.buffer[row * canvas.width + col] = shader(col, row);
+            canvas.buffer[row * canvas.width + col] = shader(col, row, world);
         }
     }
 }
 
-
-b8 test_intersect(const Ray &ray, const Triangle &tri, f32 &out)
+void update_frame_data(const vec3f &cam_position, const mat3f &cam_rotation)
 {
-    constexpr f32 epsilon = 1e-8f;
-
-    f32 proj = dot(tri.normal, ray.dir);
-    f32 dist = dot(tri.V0(), tri.normal);
-
-    if (abs(proj) < epsilon || dist >= .0f) { return false; }
-
-    f32 t = dist / proj;
-
-    // ray parametric equation
-    vec3f p = ray.origin + t * ray.dir;
-
-    vec3f v0p = p - tri.V0();
-    vec3f v1p = p - tri.V1();
-    vec3f v2p = p - tri.V2();
-
-    vec3f e0 = tri.V1() - tri.V0();
-    vec3f e1 = tri.V2() - tri.V1();
-    vec3f e2 = tri.V0() - tri.V2();
-
-    if (dot(tri.normal, cross(e0, v0p)) < .0f) { return false; }
-    if (dot(tri.normal, cross(e1, v1p)) < .0f) { return false; }
-    if (dot(tri.normal, cross(e2, v2p)) < .0f) { return false; }
-
-    out = t;
-
-    return true;
+    ctx.frame_data = { cam_position, cam_rotation };
 }
 
 // Techically not a shader though
-vec3f shader(u32 x, u32 y)
+vec3f shader(u32 x, u32 y, const DrawContext &world)
 {
-    vec3f out = {};
+    vec3f out = { .0f, .0f, .0f };
 
     vec2f coord = { static_cast<f32>(x), static_cast<f32>(y) };
     coord += .5f; // Move to pixel's center
@@ -83,63 +62,28 @@ vec3f shader(u32 x, u32 y)
     vec2f uv = { coord.x / ctx.resolution.x, coord.y / ctx.resolution.y };
 
     uv = { (uv.x * 2.f) - 1.f, 1.f - (uv.y * 2.f)};
-    uv.x *= ctx.resolution.x / ctx.resolution.y;
+    uv.x *= ctx.aspect_ratio;
 
+    vec3f local_dir = normalize({ uv.x, uv.y, -1.f });
+    vec3f world_dir = normalize({ ctx.frame_data.cam_rot * local_dir });
 
-    out = { .0f, .0f, .0f };
-
-    Ray ray {
-        { .0f, .0f, .0f},
-        normalize({ uv.x, uv.y, -1.f })
-    };
-
-    Triangle task1 {
-        { -1.75f, -1.75f, -3.f },
-        {  1.75f, -1.75f, -3.f },
-        {   .0f,   1.75f, -3.f },
-    };
-
-    Triangle task2 {
-        {  3.5f,  3.1f, -7.f },
-        {  4.1f,  3.4f, -7.f },
-        {  3.4f,  3.6f, -7.f },
-    };
-
-    auto add_hexagon = [](std::vector<Triangle> &t) {
-        constexpr vec3f verts[] = {
-            {   .0f,   1.75f, -3.f },
-            {  1.51f,   .87f, -3.f },
-            {  1.51f,  -.87f, -3.f },
-            {   .0f,  -1.75f, -3.f },
-            { -1.51f,  -.87f, -3.f },
-            { -1.51f,   .87f, -3.f },
-        };
-
-        constexpr vec3f c = { 0.f, 0.f, -3.f };
-
-        t.push_back({ c, verts[1], verts[0] });
-        t.push_back({ c, verts[2], verts[1] });
-        t.push_back({ c, verts[3], verts[2] });
-        t.push_back({ c, verts[4], verts[3] });
-        t.push_back({ c, verts[5], verts[4] });
-        t.push_back({ c, verts[0], verts[5] });
-    };
-
-    // Task 3
-    std::vector<Triangle> triangles;
-    // triangles.push_back(task1);
-    triangles.push_back(task2);
-
-    // Task 4
-    add_hexagon(triangles);
+    Ray ray { ctx.frame_data.cam_pos, world_dir };
 
     f32 t_max = INFINITY;
-    for (auto &tri : triangles) {
-        f32 t = .0f;
+    for (auto &object : world.objects) {
+        for (u32 i = 0; i < object.mesh.indices.size(); i+=3) {
 
-        if (test_intersect(ray, tri, t) && t < t_max) {
-            t_max = t;
-            out = { 1.0f, 1.0f, 1.0f };
+            Triangle tri = {
+                object.mesh.vertices[object.mesh.indices[i]],
+                object.mesh.vertices[object.mesh.indices[i + 1]],
+                object.mesh.vertices[object.mesh.indices[i + 2]],
+            };
+
+            f32 t = .0f;
+            if (test_intersect(ray, tri, t) && t < t_max) {
+                t_max = t;
+                out = object.color;
+            }
         }
     }
 

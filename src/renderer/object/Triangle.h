@@ -14,6 +14,11 @@ struct Triangle {
     {
         normal = normalize(cross(v1 - v0, v2 - v0));
     }
+    constexpr Triangle (const Vertex &v0, const Vertex &v1, const Vertex &v2)
+        : verts{ v0, v1, v2 }
+    {
+        normal = normalize(cross(v1.pos - v0.pos, v2.pos - v0.pos));
+    }
 
     constexpr vec3f V0() const { return verts[0].pos; }
     constexpr vec3f V1() const { return verts[1].pos; }

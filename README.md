@@ -1,7 +1,11 @@
 # Chaos Ray Tracer
-## Homework 5 - Triangle 02
-The **task** this time was to add ray-triangle intersection and render multilpe triangles.
+## Homework 6 - Camera Animation
+During this homework main focus was on implementing Camera and its functionality.
+I've also extended math library and changed how renderer recieves objects.
 
-| ![HW5 Task 1](assets/showcase/hw5_1.png) | ![HW5 Task 2 - 4](assets/showcase/hw5_234.png) |
-| ------ | ---------- |
-| Task 1 | Task 2 - 4 |
+| ![HW6 Task 1](assets/showcase/hw6_1.png) | ![HW6 Task 2](assets/showcase/hw6_2.png) |
+| ------ | ------ |
+| Task 1 | Task 2 |
+
+![HW6 Tasks 3-5](assets/showcase/hw6_345.gif)
+_Tasks 3 - 5_
