@@ -3,8 +3,8 @@
 
 #include "math/vec3f.h"
 
+#include "core/filesystem.h"
 #include "utility/to_string.h"
-#include "filesystem.h"
 
 namespace crt {
 
@@ -53,7 +53,7 @@ inline void serialize(const Image &img, const char *filename)
         // fwrite("\n", sizeof(char), 1, f);
     }
 
-    write(filename, ppm.data(), static_cast<u32>(ppm.size()));
+    write_file(filename, ppm.data(), static_cast<u32>(ppm.size()));
 }
 
 } // crt

@@ -1,0 +1,49 @@
+#include "Application.h"
+
+#include "renderer/renderer.h"
+
+namespace crt {
+
+void App::init()
+{
+}
+
+void App::deinit()
+{
+    crt::renderer::deinit();
+}
+
+void App::load_scene(const char *path)
+{
+    scene_.parse_json(path);
+    crt::renderer::init(
+        scene_.settings().size[0],
+        scene_.settings().size[1],
+        scene_.settings().bg_color);
+}
+
+void App::run()
+{
+    char fname[256];
+    crt::Image ppm(
+        "Canvas",
+        static_cast<u32>(scene_.settings().size[0]),
+        static_cast<u32>(scene_.settings().size[1])
+    );
+
+    for (u32 frame = 0; frame < frame_cnt; ++frame) {
+        // f32 dt = 1.f / static_cast<f32>(frame_cnt);
+
+        crt::renderer::update_frame_data(
+            scene_.camera().position(),
+            scene_.camera().rotation()
+        );
+
+        crt::renderer::render(ppm, scene_.ctx());
+
+        std::snprintf(fname, sizeof(fname), "%s_%04u.ppm", filename, frame);
+        serialize(ppm, fname);
+    }
+}
+
+} // crt
