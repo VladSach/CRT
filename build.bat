@@ -6,12 +6,14 @@ set BUILD_DIR=build
 
 set EXE_NAME=main
 
-set INCLUDE_DIRS=/Isrc
+set INCLUDE_DIRS=/Isrc /Isrc/vendor
 set SOURCE_FILES=src\main.cpp ^
+    src\core\Scene.cpp ^
+    src\core\Application.cpp ^
     src\renderer\renderer.cpp ^
     src\renderer\object\Camera.cpp
 
-set COMPILER_FLAGS=/EHsc /W4 /Z7
+set COMPILER_FLAGS=/EHsc /W4 /Z7 /std:c++17
 set COMPILER_FLAGS_RELEASE=/O4
 
 if not exist %OUT_DIR% mkdir %OUT_DIR%

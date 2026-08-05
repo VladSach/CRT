@@ -5,9 +5,9 @@
 #include "DrawContext.h"
 #include "math/crtmath.h"
 
-namespace crt {
+namespace crt::renderer {
 
-void init(u32 width, u32 height);
+void init(f32 width, f32 height, const vec3f &background_color);
 void deinit();
 
 void render(Image &canvas, const DrawContext &world);
