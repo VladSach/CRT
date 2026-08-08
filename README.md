@@ -1,12 +1,11 @@
 # Chaos Ray Tracer
-## Homework 7 - Scene
-**Task** was to add a Scene representation and read it from a file.
-Also changed a structure a bit, by adding an Application class, which is supposed to be the main glue between different components. 
+## Homework 8 - Light
+Easy homework with some changes to the scene parser and adding a light sources along with shading.
 
-| ![HW7 Scene 1](assets/showcase/hw7_0.png) | ![HW7 Scene 2](assets/showcase/hw7_1.png) | ![HW7 Scene 3](assets/showcase/hw7_2.png)
-| ------- | ------- | ------- |
-| Scene 1 | Scene 2 | Scene 3 |
-
-| ![HW7 Scene 4](assets/showcase/hw7_3.png) | ![HW7 Scene 5](assets/showcase/hw7_4.png) |
+| ![HW8 Scene 1](assets/showcase/hw8_0.png) | ![HW8 Scene 2](assets/showcase/hw8_1.png)
 | ------- | ------- |
-| Scene 4 | Scene 5 |
+| Scene 1 | Scene 2 |
+
+| ![HW8 Scene 3](assets/showcase/hw8_2.png) | ![HW8 Scene 4](assets/showcase/hw8_3.png)
+| ------- | ------- |
+| Scene 3 | Scene 4 |

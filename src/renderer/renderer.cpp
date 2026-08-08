@@ -37,9 +37,14 @@ void deinit()
 
 void render(Image &canvas, const DrawContext &world)
 {
+    constexpr auto remap_1_to_255 = [](const vec3f &value) {
+        return clamp(value * 255.f, .0f, 255.f);
+    };
+
     for (u32 row = 0; row < canvas.height; ++row) {
         for (u32 col = 0; col < canvas.width; ++col) {
-            canvas.buffer[row * canvas.width + col] = shader(col, row, world);
+            canvas.buffer[row * canvas.width + col] =
+                remap_1_to_255(shader(col, row, world));
         }
     }
 
@@ -51,9 +56,10 @@ void update_frame_data(const vec3f &cam_position, const mat3f &cam_rotation)
 }
 
 // Techically not a shader though
+// Returns value in a 0-1 range
 vec3f shader(u32 x, u32 y, const DrawContext &world)
 {
-    vec3f out = ctx.bg;
+    vec3f out = { .0f, .0f, .0f };
 
     vec2f coord = { static_cast<f32>(x), static_cast<f32>(y) };
     coord += .5f; // Move to pixel's center
@@ -66,9 +72,13 @@ vec3f shader(u32 x, u32 y, const DrawContext &world)
     vec3f local_dir = normalize({ uv.x, uv.y, -1.f });
     vec3f world_dir = normalize({ ctx.frame_data.cam_rot * local_dir });
 
+    // Find intersection pass
     Ray ray = { ctx.frame_data.cam_pos, world_dir };
 
     f32 t_max = INFINITY;
+    Triangle hit_tri = {};
+    const RenderObject *hit_object = nullptr;
+
     for (auto &object : world.objects) {
         for (u32 i = 0; i < object.mesh.indices.size(); i += 3) {
 
@@ -81,21 +91,58 @@ vec3f shader(u32 x, u32 y, const DrawContext &world)
             f32 t = .0f;
             if (test_intersect(ray, tri, t) && t < t_max) {
                 t_max = t;
-
-                // just to have a better perseption of individual shapes
-                f32 depth = clamp(t / 45.f, 0.f, 1.f);
-                // I'm more used to a reverse depth
-                out = 1.f - depth;
-
-                // vec3f forward = ctx.frame_data.cam_rot * vec3f(.0f, .0f, -1.f);
-                // out = 1.f / dot(ray.at(t) - ctx.frame_data.cam_pos, forward);
+                hit_tri = tri;
+                hit_object = &object;
             }
         }
     }
 
-    // Remap from 0-1 to 0-255 range
-    out *= 255.f;
-    out = clamp(out, .0f, 255.f);
+    if (!hit_object) { return ctx.bg; }
+
+    // Shading pass
+    f32 shadow_bias = 1e-4f;
+
+    for (auto &light : world.lights) {
+        vec3f light_dir = light.light.position - ray.at(t_max);
+        f32 distance = light_dir.length();
+        light_dir /= distance;
+
+        Ray shadow_ray = {
+            ray.at(t_max) + hit_tri.normal * shadow_bias,
+            light_dir
+        };
+
+        b8 obstructed = false;
+        for (auto &object : world.objects) {
+            for (u32 i = 0; i < object.mesh.indices.size(); i += 3) {
+
+                Triangle tri = {
+                    object.mesh.vertices[object.mesh.indices[i]],
+                    object.mesh.vertices[object.mesh.indices[i + 1]],
+                    object.mesh.vertices[object.mesh.indices[i + 2]],
+                };
+
+                f32 t = .0f;
+                if (test_intersect(shadow_ray, tri, t) && t < distance) {
+                    obstructed = true;
+                    break;
+                }
+            }
+
+            if (obstructed) { break; }
+        }
+
+        if (obstructed) { continue; }
+
+        f32 cos_law = max(.0f, dot(hit_tri.normal, light_dir));
+        // f32 attenuation = 1.f / .1f * distance;
+        f32 sphere_area = 4.f * pi * distance * distance;
+
+        out += light.light.intensity / sphere_area
+               // * hit_object->color
+               * vec3f{ .27f, .2f, .27f } // albedo
+               * cos_law;
+    }
 
     return out;
 }

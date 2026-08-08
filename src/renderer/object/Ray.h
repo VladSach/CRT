@@ -26,9 +26,10 @@ inline b8 test_intersect(const Ray &ray, const Triangle &tri, f32 &out)
     f32 proj = dot(tri.normal, ray.dir);
     f32 dist = dot(tri.V0() - ray.origin, tri.normal);
 
-    if (abs(proj) < epsilon || dist >= .0f) { return false; }
+    if (abs(proj) < epsilon) { return false; }
 
     f32 t = dist / proj;
+    if (t < epsilon) { return false; }
 
     vec3f p = ray.at(t);
 

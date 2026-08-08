@@ -5,11 +5,10 @@ int main()
     crt::App app;
     app.init();
 
-    // app.load_scene("scenes/hw7/scene0.crtscene");
-    // app.load_scene("scenes/hw7/scene1.crtscene");
-    // app.load_scene("scenes/hw7/scene2.crtscene");
-    // app.load_scene("scenes/hw7/scene3.crtscene");
-    app.load_scene("scenes/hw7/scene4.crtscene");
+    // app.load_scene("scenes/hw8/scene0.crtscene");
+    // app.load_scene("scenes/hw8/scene1.crtscene");
+    app.load_scene("scenes/hw8/scene2.crtscene");
+    // app.load_scene("scenes/hw8/scene3.crtscene");
 
     app.run();
 

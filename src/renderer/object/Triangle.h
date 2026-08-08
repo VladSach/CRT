@@ -9,6 +9,8 @@ struct Triangle {
     Vertex verts[3];
     vec3f normal;
 
+    constexpr Triangle () {}
+
     constexpr Triangle (const vec3f &v0, const vec3f &v1, const vec3f &v2)
         : verts{ v0, v1, v2 }
     {

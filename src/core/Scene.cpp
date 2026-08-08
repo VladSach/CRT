@@ -54,6 +54,17 @@ void Scene::parse_json(const char *path)
     camera_.set_world_rotation(parse_mat3f(cam_matrix));
     camera_.set_world_offset(parse_vec3f(cam_position));
 
+    // Get Lights
+    const rapidjson::Value &lights = doc["lights"];
+    ALWAYS_ASSERT(lights.IsArray());
+    for (u32 i = 0; i < lights.Size(); ++i) {
+        const rapidjson::Value &light = lights[i];
+        world_.lights.push_back({
+            parse_vec3f(light["position"]),
+            light["intensity"].GetFloat()
+        });
+    }
+
     // Get Meshes
     const rapidjson::Value &objects = doc["objects"];
     ALWAYS_ASSERT(objects.IsArray());
