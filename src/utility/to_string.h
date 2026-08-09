@@ -2,6 +2,7 @@
 #define CRT_TO_STRING_H
 
 #include "math/vec3f.h"
+#include "renderer/Material.h"
 
 #include <string>
 
@@ -15,6 +16,18 @@ inline std::string to_string(const vec3f &vec)
         std::to_string(static_cast<u32>(vec.z));
 
     return out;
+}
+
+constexpr const char* to_string(Material::Type type)
+{
+    constexpr const char* lookup_type[] = {
+        "diffuse",
+        "reflective",
+
+        "max type"
+    };
+
+    return lookup_type[static_cast<u32>(type)];
 }
 
 } // crt

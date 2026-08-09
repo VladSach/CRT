@@ -36,10 +36,11 @@ void App::run()
 
         crt::renderer::update_frame_data(
             scene_.camera().position(),
-            scene_.camera().rotation()
+            scene_.camera().rotation(),
+            scene_.ctx()
         );
 
-        crt::renderer::render(ppm, scene_.ctx());
+        crt::renderer::render(ppm);
 
         std::snprintf(fname, sizeof(fname), "%s_%04u.ppm", filename, frame);
         serialize(ppm, fname);

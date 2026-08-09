@@ -1,6 +1,7 @@
 #include "Scene.h"
 
 #include "filesystem.h"
+#include "utility/to_string.h"
 
 // To silence warnings
 // https://github.com/Tencent/rapidjson/issues/1131
@@ -28,12 +29,27 @@ void Scene::parse_json(const char *path)
             arr[2].GetFloat()
         };
     };
+
     auto parse_mat3f = [](const rapidjson::Value &arr) {
         return mat3f {
             arr[0].GetFloat(), arr[1].GetFloat(), arr[2].GetFloat(),
             arr[3].GetFloat(), arr[4].GetFloat(), arr[5].GetFloat(),
             arr[6].GetFloat(), arr[7].GetFloat(), arr[8].GetFloat()
         };
+    };
+
+    auto parse_material = [](const rapidjson::Value &value) {
+        const char *str = value.GetString();
+
+        constexpr u32 cnt = static_cast<u32>(Material::Type::MAX_MATERIAL_TYPE);
+        for (u32 i = 0; i < cnt; ++i) {
+            if (!strcmp(str, to_string(static_cast<Material::Type>(i)))) {
+                return static_cast<Material::Type>(i);
+            }
+        }
+
+        // LOG_WARN("Unknown material:", str, "default value is used instead");
+        return Material::Type::DIFFUSE;
     };
 
     // Get Settings
@@ -57,11 +73,29 @@ void Scene::parse_json(const char *path)
     // Get Lights
     const rapidjson::Value &lights = doc["lights"];
     ALWAYS_ASSERT(lights.IsArray());
+
     for (u32 i = 0; i < lights.Size(); ++i) {
         const rapidjson::Value &light = lights[i];
         world_.lights.push_back({
             parse_vec3f(light["position"]),
             light["intensity"].GetFloat()
+        });
+    }
+
+    // Get Materials
+    const rapidjson::Value &materials = doc["materials"];
+    ALWAYS_ASSERT(materials.IsArray());
+
+    std::vector<Material> src_mats;
+    src_mats.reserve(materials.Size());
+
+    for (u32 i = 0; i < materials.Size(); ++i) {
+        const rapidjson::Value &material = materials[i];
+
+        src_mats.push_back({
+            parse_material(material["type"]),
+            parse_vec3f(material["albedo"]),
+            material["smooth_shading"].GetBool()
         });
     }
 
@@ -71,6 +105,8 @@ void Scene::parse_json(const char *path)
     for (u32 i = 0; i < objects.Size(); ++i) {
         const rapidjson::Value &src_mesh = objects[i];
         Mesh dst_mesh;
+
+        u32 mat_idx = src_mesh["material_index"].GetUint();
 
         dst_mesh.vertices.resize(src_mesh["vertices"].Size() / 3);
 
@@ -93,7 +129,9 @@ void Scene::parse_json(const char *path)
             dst_mesh.indices.push_back(src_mesh["triangles"][idx].GetUint());
         }
 
-        world_.objects.push_back({ dst_mesh });
+        dst_mesh.compute_vertex_normals();
+
+        world_.objects.push_back({ dst_mesh, src_mats.at(mat_idx) });
     }
 }
 

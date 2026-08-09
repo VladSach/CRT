@@ -1,12 +1,15 @@
 #ifndef CRT_VERTEX_H
 #define CRT_VERTEX_H
 
+#include "math/vec2f.h"
 #include "math/vec3f.h"
 
 namespace crt {
 
 struct Vertex {
     vec3f pos;
+    vec3f normal;
+    // vec2f tc;
 
     constexpr Vertex () {}
     constexpr Vertex (const vec3f &v) : pos(v) {}

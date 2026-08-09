@@ -3,14 +3,13 @@
 
 #include "renderer/object/Mesh.h"
 #include "renderer/object/Light.h"
+#include "renderer/Material.h"
 
 namespace crt {
 
 struct RenderObject {
     Mesh mesh;
-
-    // Material
-    vec3f color;
+    Material material;
 };
 
 struct RenderLight {

@@ -10,8 +10,11 @@ namespace crt::renderer {
 void init(f32 width, f32 height, const vec3f &background_color);
 void deinit();
 
-void render(Image &canvas, const DrawContext &world);
-void update_frame_data(const vec3f &cam_position, const mat3f &cam_rotation);
+void render(Image &canvas);
+void update_frame_data(
+    const vec3f &cam_position,
+    const mat3f &cam_rotation,
+    const DrawContext &world);
 
 } // crt
 
