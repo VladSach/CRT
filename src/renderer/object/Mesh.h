@@ -1,7 +1,7 @@
 #ifndef CRT_MESH_H
 #define CRT_MESH_H
 
-#include "Vertex.h"
+#include "renderer/primitive/Vertex.h"
 #include <vector>
 
 namespace crt {
@@ -27,6 +27,10 @@ struct Mesh {
             vertices[i0].normal += n;
             vertices[i1].normal += n;
             vertices[i2].normal += n;
+        }
+
+        for (auto &v : vertices) {
+            v.normal = normalize(v.normal);
         }
     }
 };

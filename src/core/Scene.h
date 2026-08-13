@@ -28,6 +28,7 @@ public:
 private:
     Settings settings_;
     Camera camera_;
+
     DrawContext world_;
 };
 

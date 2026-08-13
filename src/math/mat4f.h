@@ -69,16 +69,6 @@ struct mat4f {
         return vec4f(n[row][0], n[row][1], n[row][2], n[row][3]);
     }
 
-    vec3f& get_row_as_vec3(u32 row)
-    {
-        f32 *temp[3] = {0};
-        for (u32 i = 0; i < 3; i++) {
-            temp[i] = &n[row][i];
-        }
-
-        return *reinterpret_cast<vec3f*>(*temp);
-    }
-
     void from_mat3(const mat3f &m)
     {
         n[0][0] = m(0, 0); n[1][0] = m(1, 0); n[2][0] = m(2, 0);

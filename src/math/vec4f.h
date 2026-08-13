@@ -7,8 +7,13 @@
 
 namespace crt {
 
+#pragma warning(disable : 4201)
 struct vec4f {
-    f32 x, y, z, w;
+    union {
+        struct { f32 x, y, z, w; };
+        struct { f32 r, g, b, a; };
+        f32 n[4];
+    };
 
     constexpr vec4f() : x(0), y(0), z(0), w(0) {}
     constexpr vec4f(f32 w) : x(w), y(w), z(w), w(w) {}
@@ -17,8 +22,8 @@ struct vec4f {
     constexpr vec4f(const vec3f &v, f32 w) : x(v.x), y(v.y), z(v.z), w(w) {}
     constexpr vec4f(f32 arr[4]) : x(arr[0]), y(arr[1]), z(arr[2]), w(arr[3]) {}
 
-    constexpr f32& operator [](u32 i) { return ((&x)[i]); }
-    constexpr const f32& operator [](u32 i) const { return ((&x)[i]); }
+    constexpr f32& operator [](u32 i) { return n[i]; }
+    constexpr const f32& operator [](u32 i) const { return n[i]; }
 
     inline f32 length() const
     {
@@ -91,6 +96,7 @@ struct vec4f {
         return !(*this == other);
     }
 };
+#pragma warning(default : 4201)
 
 constexpr vec4f operator +(const vec4f &u, const vec4f &v)
 {
@@ -124,8 +130,10 @@ constexpr vec4f operator /(const vec4f &u, f32 s)
 }
 
 inline vec4f normalize(const vec4f &v) {
+    constexpr f32 epsilon = 1e-6f;
+
     const f32 length = v.length();
-    if (length <= 0) return vec4f(0.f);
+    if (length <= epsilon) { return vec4f(0.f); }
 
     return v / length;
 }

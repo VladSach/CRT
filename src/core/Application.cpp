@@ -1,6 +1,7 @@
 #include "Application.h"
 
 #include "renderer/renderer.h"
+#include "utility/serialize.h"
 
 namespace crt {
 
@@ -25,11 +26,13 @@ void App::load_scene(const char *path)
 void App::run()
 {
     char fname[256];
-    crt::Image ppm(
-        "Canvas",
+
+    Image ppm {
+        Image::Type::PPM,
         static_cast<u32>(scene_.settings().size[0]),
-        static_cast<u32>(scene_.settings().size[1])
-    );
+        static_cast<u32>(scene_.settings().size[1]),
+        "Canvas"
+    };
 
     for (u32 frame = 0; frame < frame_cnt; ++frame) {
         // f32 dt = 1.f / static_cast<f32>(frame_cnt);

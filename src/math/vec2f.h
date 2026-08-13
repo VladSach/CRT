@@ -6,8 +6,13 @@
 
 namespace crt {
 
+#pragma warning(disable : 4201)
 struct vec2f {
-    f32 x, y;
+    union {
+        struct { f32 x, y; };
+        struct { f32 u, v; };
+        f32 n[2];
+    };
 
     constexpr vec2f() : x(0), y(0) {}
     constexpr vec2f(f32 w) : x(w), y(w) {}
@@ -15,8 +20,8 @@ struct vec2f {
     constexpr vec2f(f32 arr[2]) : x(arr[0]), y(arr[1]) {}
     constexpr vec2f(const f32 arr[2]) : x(arr[0]), y(arr[1]) {}
 
-    constexpr f32& operator [](u32 i) { return ((&x)[i]); }
-    constexpr const f32& operator [](u32 i) const { return ((&x)[i]); }
+    constexpr f32& operator [](u32 i) { return n[i]; }
+    constexpr const f32& operator [](u32 i) const { return n[i]; }
 
     inline f32 length() const
     {
@@ -74,6 +79,7 @@ struct vec2f {
         return !(*this == other);
     }
 };
+#pragma warning(default : 4201)
 
 constexpr vec2f operator +(const vec2f &u, const vec2f &v)
 {
@@ -108,8 +114,10 @@ constexpr vec2f operator /(const vec2f &u, f32 s)
 
 inline vec2f normalize(const vec2f &v)
 {
+    constexpr f32 epsilon = 1e-6f;
+
     const f32 length = v.length();
-    if (length <= 0) { return vec2f(0.f); }
+    if (length <= epsilon) { return vec2f(0.f); }
 
     return v / length;
 }

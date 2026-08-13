@@ -1,6 +1,11 @@
 @echo off
 setlocal EnableDelayedExpansion
 
+set CONFIG=%~1
+if /I not "%CONFIG%"=="debug" if /I not "%CONFIG%"=="release" (
+    set CONFIG=debug
+)
+
 set OUT_DIR=bin
 set BUILD_DIR=build
 
@@ -11,10 +16,20 @@ set SOURCE_FILES=src\main.cpp ^
     src\core\Scene.cpp ^
     src\core\Application.cpp ^
     src\renderer\renderer.cpp ^
-    src\renderer\object\Camera.cpp
+    src\renderer\object\Camera.cpp ^
+    src\renderer\primitive\Triangle.cpp ^
+    src\utility\serialize.cpp
 
-set COMPILER_FLAGS=/EHsc /W4 /Z7 /std:c++17
-set COMPILER_FLAGS_RELEASE=/O4
+if /I "%CONFIG%"=="debug" (
+    echo Building in debug...
+    REM set COMPILER_FLAGS=/EHsc /W4 /Z7 /std:c++17 /fsanitize=address
+    set COMPILER_FLAGS=/EHsc /W4 /Z7 /std:c++17
+    set LINKER_FLAGS=/DEBUG:FULL /MANIFEST:EMBED
+) else (
+    echo Building in release...
+    set COMPILER_FLAGS=/O2 /EHsc /std:c++17
+    set LINKER_FLAGS=/DEBUG:NONE
+)
 
 if not exist %OUT_DIR% mkdir %OUT_DIR%
 if not exist %BUILD_DIR% mkdir %BUILD_DIR%
@@ -29,9 +44,6 @@ REM Call vcvarsall.bat to set up environment variables
 @cl %COMPILER_FLAGS% %INCLUDE_DIRS% /c ^
    %SOURCE_FILES% /Fo:build\ 2>&1 | findstr /i "error warning"
 
-REM @cl %COMPILER_FLAGS_RELEASE% %INCLUDE_DIRS% /c ^
-REM    %SOURCE_FILES% /Fo:build\ 2>&1 | findstr /i "error warning"
-
 REM An empty string to hold the list of .obj files
 set OBJ_FILES=
 
@@ -40,13 +52,8 @@ for /R %BUILD_DIR% %%G in (*.obj) do (
     set OBJ_FILES=!OBJ_FILES! %%G
 )
 
-@link /DEBUG:FULL /MANIFEST:EMBED ^
-      /OUT:%OUT_DIR%/%EXE_NAME%.exe ^
+@link %LINKER_FLAGS% /OUT:%OUT_DIR%/%EXE_NAME%.exe ^
       %OBJ_FILES% 2>&1 | findstr /i "error warning"
-
-REM @link /DEBUG:NONE ^
-REM       /OUT:%OUT_DIR%/%EXE_NAME%.exe ^
-REM       %OBJ_FILES% 2>&1 | findstr /i "error warning"
 
 if exist "%~dp0build\main.obj" del "%~dp0build\main.obj"
 if exist "%~dp0build\renderer.obj" del "%~dp0build\renderer.obj"

@@ -90,13 +90,21 @@ void Scene::parse_json(const char *path)
     src_mats.reserve(materials.Size());
 
     for (u32 i = 0; i < materials.Size(); ++i) {
-        const rapidjson::Value &material = materials[i];
+        const rapidjson::Value &src_material = materials[i];
 
-        src_mats.push_back({
-            parse_material(material["type"]),
-            parse_vec3f(material["albedo"]),
-            material["smooth_shading"].GetBool()
-        });
+        Material dst_material = {};
+        dst_material.type = parse_material(src_material["type"]);
+        dst_material.is_smooth = src_material["smooth_shading"].GetBool();
+
+        switch (dst_material.type) {
+        case Material::Type::REFRACTIVE: {
+            dst_material.ior = src_material["ior"].GetFloat();
+        } break;
+        default:
+            dst_material.albedo = parse_vec3f(src_material["albedo"]);
+        }
+
+        src_mats.push_back(dst_material);
     }
 
     // Get Meshes

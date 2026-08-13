@@ -7,6 +7,7 @@
 
 namespace crt::renderer {
 
+
 void init(f32 width, f32 height, const vec3f &background_color);
 void deinit();
 
@@ -16,6 +17,14 @@ void update_frame_data(
     const mat3f &cam_rotation,
     const DrawContext &world);
 
-} // crt
+enum class DebugMode : u8 {
+    UV     = 1 << 1,
+    DEPTH  = 1 << 2,
+    NORMAL = 1 << 3,
+};
+
+void set_debug(u8 mode);
+
+} // crt::renderer
 
 #endif // CRT_RENDERER_H

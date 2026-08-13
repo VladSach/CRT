@@ -2,59 +2,66 @@
 #define CRT_IMAGE_H
 
 #include "math/vec3f.h"
-
-#include "core/filesystem.h"
-#include "utility/to_string.h"
+#include "utility/assert.h"
 
 namespace crt {
 
-struct Image {
-    const char * const filename = "NO NAME";
+// RGB Image
+class Image {
+public:
+    enum class Type {
+        PPM = 0,
+        PFM,
+        TEXTURE,
 
-    u32 width, height;
-    u32 max_color_component = 255;
-    vec3f *buffer = nullptr; // R G B
+        MAX_IMAGE_TYPE
+    };
 
-    Image (const char * const file, u32 w, u32 h)
-        : filename(file), width(w), height(h)
+    Image(Type type, u32 w, u32 h, const char * const file)
+        : type_(type), width_(w), height_(h), name_(file)
     {
-        buffer = reinterpret_cast<vec3f*>(malloc(w * h * sizeof(vec3f)));
+        buffer_ = reinterpret_cast<vec3f*>(malloc(byte_size()));
+        ALWAYS_ASSERT(buffer_, "Failed to allocate image buffer");
     }
 
-    ~Image ()
+    ~Image()
     {
-        free(buffer);
-        buffer = nullptr;
+        free(buffer_);
+        buffer_ = nullptr;
     }
+
+    constexpr void set_pixel(u32 x, u32 y, const vec3f &value)
+    {
+        ALWAYS_ASSERT(x < width_ && y < height_, "Out of bounds");
+        buffer_[x + y * width_] = value;
+    }
+
+    constexpr vec3f get_pixel(u32 x, u32 y) const
+    {
+        ALWAYS_ASSERT(x < width_ && y < height_, "Out of bounds");
+        return buffer_[x + y * width_];
+    }
+
+    constexpr u64 byte_size() const { return sizeof(vec3f) * width_ * height_; }
+
+public:
+    constexpr Type type() const { return type_; }
+    constexpr u32 width() const { return width_; }
+    constexpr u32 height() const { return height_; }
+    constexpr u32 max_cc() const { return max_color_component_; }
+    constexpr const char * const name() const { return name_; }
+
+private:
+    const char * const name_ = "NO NAME";
+
+    Type type_ = Type::MAX_IMAGE_TYPE;
+
+    u32 width_ = 0;
+    u32 height_ = 0;
+    u32 max_color_component_ = 255;
+
+    vec3f *buffer_ = nullptr;
 };
-
-// TODO: move to a different place
-inline void serialize(const Image &img, const char *filename)
-{
-    std::string ppm = {};
-
-    // Header
-    ppm = "P3\n" +
-        std::to_string(img.width) + ' ' +
-        std::to_string(img.height) + '\n' +
-        std::to_string(img.max_color_component) + '\n';
-
-    // std::fwrite(header.data(), sizeof(char), header.size(), f);
-
-    for (u32 i = 0; i < img.height; ++i) {
-        for (u32 j = 0; j < img.width; ++j) {
-            const std::string pixel =
-                to_string(img.buffer[i * img.width + j]) + "\t";
-
-            ppm += pixel;
-            // fwrite(pixel.data(), sizeof(char), pixel.size(), f);
-        }
-        ppm += '\n';
-        // fwrite("\n", sizeof(char), 1, f);
-    }
-
-    write_file(filename, ppm.data(), static_cast<u32>(ppm.size()));
-}
 
 } // crt
 

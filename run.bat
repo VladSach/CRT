@@ -1,6 +1,12 @@
 @echo off
 setlocal EnableDelayedExpansion
 
+REM Sets environment variable "VCROOT" to  Drive:\Path\To\VS\VC.
+call tools\locateMSVC.bat
+if errorlevel 1 exit /B %ERRORLEVEL%
+
+set /p MSVC_VERSION=<"%VCROOT%\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt"
+
 pushd bin
 
 if exist "%~dp0bin\result" @RD /S /Q "%~dp0bin\result"
@@ -9,6 +15,11 @@ mkdir result
 
 robocopy "%~dp0assets\scenes" "%~dp0bin\scenes" ^
          /E /COPY:DATO /R:5 /W:5 /MT:8 2>&1 | findstr /i "ERROR"
+
+
+REM Needed for ASan
+robocopy "%VCROOT%\Tools\MSVC\%MSVC_VERSION%\bin\Hostx64\x64" "%~dp0bin" ^
+          clang_rt.asan_dynamic-x86_64.dll /mt 2>&1 | findstr /i "ERROR"
 
 set "startTime=%time: =0%"
 

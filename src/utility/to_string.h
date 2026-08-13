@@ -23,6 +23,8 @@ constexpr const char* to_string(Material::Type type)
     constexpr const char* lookup_type[] = {
         "diffuse",
         "reflective",
+        "refractive",
+        "constant"
 
         "max type"
     };

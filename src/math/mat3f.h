@@ -52,11 +52,6 @@ struct mat3f {
     {
         return vec3f(n[row][0], n[row][1], n[row][2]);
     }
-
-    vec3f& get_row_as_vec3(u32 row)
-    {
-        return reinterpret_cast<vec3f&>(n[row]);
-    }
 };
 
 // Technically its doing transpose of Matrix * vector
