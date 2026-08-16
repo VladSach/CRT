@@ -1,20 +1,25 @@
 #include "serialize.h"
 
+#include <algorithm>
+
 namespace crt {
 
 void serialize_ppm(const Image &img, const char * const filename);
 
 void serialize(const Image &img, const char * const filename)
 {
-    switch (img.type()) {
-    case Image::Type::PPM: {
-        serialize_ppm(img, filename);
-    } break;
+    std::string path(filename);
+    u64 dot_pos = path.find_last_of('.');
+    std::string ext = path.substr(dot_pos);
+    std::transform(
+        ext.begin(), ext.end(), ext.begin(),
+        [](u8 c){ return static_cast<u8>(std::tolower(c)); }
+    );
 
-    default: {
-        // LOG_WARN("Serialization for",
-        //         to_string(img.type()), "is not yet implemented");
-    }
+    if (ext == ".ppm") {
+        serialize_ppm(img, filename);
+    } else {
+        ALWAYS_ASSERT(0, "Unknown file extension:", ext);
     }
 }
 

@@ -1,7 +1,7 @@
 #ifndef CRT_SERIALIZE_H
 #define CRT_SERIALIZE_H
 
-#include "renderer/Image.h"
+#include "resource/Image.h"
 #include "core/filesystem.h"
 #include "utility/to_string.h"
 

@@ -28,7 +28,6 @@ void App::run()
     char fname[256];
 
     Image ppm {
-        Image::Type::PPM,
         static_cast<u32>(scene_.settings().size[0]),
         static_cast<u32>(scene_.settings().size[1]),
         "Canvas"

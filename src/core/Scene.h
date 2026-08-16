@@ -29,6 +29,10 @@ private:
     Settings settings_;
     Camera camera_;
 
+    std::vector<Image> images_;
+    std::vector<Texture> textures_;
+    std::vector<Material> materials_;
+
     DrawContext world_;
 };
 

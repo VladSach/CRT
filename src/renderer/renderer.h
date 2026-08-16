@@ -1,12 +1,11 @@
 #ifndef CRT_RENDERER_H
 #define CRT_RENDERER_H
 
-#include "Image.h"
 #include "DrawContext.h"
 #include "math/crtmath.h"
+#include "resource/Image.h"
 
 namespace crt::renderer {
-
 
 void init(f32 width, f32 height, const vec3f &background_color);
 void deinit();
@@ -17,12 +16,8 @@ void update_frame_data(
     const mat3f &cam_rotation,
     const DrawContext &world);
 
-enum class DebugMode : u8 {
-    UV     = 1 << 1,
-    DEPTH  = 1 << 2,
-    NORMAL = 1 << 3,
-};
-
+// Accepts bitfield with only one mode
+// if multiple modes are on, only the first one will be rendered 
 void set_debug(u8 mode);
 
 } // crt::renderer

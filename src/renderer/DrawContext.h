@@ -3,7 +3,7 @@
 
 #include "renderer/object/Mesh.h"
 #include "renderer/object/Light.h"
-#include "renderer/Material.h"
+#include "renderer/material/Material.h"
 
 namespace crt {
 

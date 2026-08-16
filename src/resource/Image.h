@@ -9,16 +9,8 @@ namespace crt {
 // RGB Image
 class Image {
 public:
-    enum class Type {
-        PPM = 0,
-        PFM,
-        TEXTURE,
-
-        MAX_IMAGE_TYPE
-    };
-
-    Image(Type type, u32 w, u32 h, const char * const file)
-        : type_(type), width_(w), height_(h), name_(file)
+    Image(u32 w, u32 h, const char * const name)
+        : width_(w), height_(h), name_(name)
     {
         buffer_ = reinterpret_cast<vec3f*>(malloc(byte_size()));
         ALWAYS_ASSERT(buffer_, "Failed to allocate image buffer");
@@ -42,10 +34,24 @@ public:
         return buffer_[x + y * width_];
     }
 
+    void copy(u8 *buffer, i32 channels)
+    {
+        for (u32 i = 0; i < width_; ++i) {
+            for (u32 j = 0; j < height_; ++j) {
+                u8 *component = buffer + (j * width_ + i) * channels;
+                vec3f pixel = {
+                    static_cast<f32>(component[0]),
+                    static_cast<f32>(component[1]),
+                    static_cast<f32>(component[2])
+                };
+                set_pixel(i, j, pixel / static_cast<f32>(max_color_component_));
+            }
+        }
+    }
+
     constexpr u64 byte_size() const { return sizeof(vec3f) * width_ * height_; }
 
 public:
-    constexpr Type type() const { return type_; }
     constexpr u32 width() const { return width_; }
     constexpr u32 height() const { return height_; }
     constexpr u32 max_cc() const { return max_color_component_; }
@@ -53,8 +59,6 @@ public:
 
 private:
     const char * const name_ = "NO NAME";
-
-    Type type_ = Type::MAX_IMAGE_TYPE;
 
     u32 width_ = 0;
     u32 height_ = 0;

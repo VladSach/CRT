@@ -1,6 +1,7 @@
 #ifndef CRT_MATERIAL_H
 #define CRT_MATERIAL_H
 
+#include "Texture.h"
 #include "math/vec3f.h"
 
 namespace crt {
@@ -15,9 +16,9 @@ struct Material {
         MAX_MATERIAL_TYPE
     } type = Type::MAX_MATERIAL_TYPE;
 
-    vec3f albedo = .0f;
     b8 is_smooth = false;
     f32 ior = 1.f;
+    Texture *texture;
 };
 
 }

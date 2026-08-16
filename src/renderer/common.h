@@ -1,12 +1,45 @@
-#ifndef CRT_RENDER_UTILS_H
-#define CRT_RENDER_UTILS_H
+#ifndef CRT_COMMON_H
+#define CRT_COMMON_H
 
 #include "math/crtmath.h"
-#include "primitive/Triangle.h"
+#include "renderer/types.h"
+#include "renderer/primitive/Triangle.h"
 
 #include <memory>
 
-namespace crt::renderer {
+namespace crt {
+
+constexpr vec3f find_normal(const HitInfo &hit)
+{
+    vec3f out;
+
+    f32 u = hit.uv.u;
+    f32 v = hit.uv.v;
+
+    // flat vs Phong
+    if (hit.material.is_smooth) {
+        out = hit.tri.verts[1].normal * u
+            + hit.tri.verts[2].normal * v
+            + hit.tri.verts[0].normal * (1.f - u - v);
+        out = normalize(out);
+    } else {
+        out = hit.tri.normal;
+    }
+
+    return out;
+}
+
+// Texture mapping using barycentric weights
+constexpr vec2f map_texture(const HitInfo &hit)
+{
+    if (hit.material.texture->type == Texture::Type::EDGES) {
+        return hit.uv;
+    }
+
+    return   hit.tri.verts[1].tc * hit.uv.u
+           + hit.tri.verts[2].tc * hit.uv.v
+           + hit.tri.verts[0].tc * (1 - hit.uv.u - hit.uv.v);
+}
 
 // Normal points outward for rays exiting the surface, else is flipped
 inline vec3f offset_ray(const vec3f &p, const vec3f &n)
@@ -82,6 +115,6 @@ constexpr vec3f fix_terminator(
     return p + p_curved;
 }
 
-} // crt::renderer
+} // crt
 
-#endif // CRT_RENDER_UTILS_H
+#endif // CRT_COMMON_H

@@ -9,7 +9,7 @@ namespace crt {
 struct Vertex {
     vec3f pos;
     vec3f normal;
-    // vec2f tc;
+    vec2f tc;
 
     constexpr Vertex () {}
     constexpr Vertex (const vec3f &v) : pos(v) {}

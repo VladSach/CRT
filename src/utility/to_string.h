@@ -2,7 +2,7 @@
 #define CRT_TO_STRING_H
 
 #include "math/vec3f.h"
-#include "renderer/Material.h"
+#include "renderer/material/Material.h"
 
 #include <string>
 
@@ -25,6 +25,20 @@ constexpr const char* to_string(Material::Type type)
         "reflective",
         "refractive",
         "constant"
+
+        "max type"
+    };
+
+    return lookup_type[static_cast<u32>(type)];
+}
+
+constexpr const char* to_string(Texture::Type type)
+{
+    constexpr const char* lookup_type[] = {
+        "albedo",
+        "edges",
+        "checker",
+        "bitmap",
 
         "max type"
     };
