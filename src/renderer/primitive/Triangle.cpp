@@ -6,7 +6,8 @@ namespace crt {
 
 static constexpr f32 epsilon = 1e-8f;
 
-b8 pineda(const Ray &ray, const Triangle &tri, f32 &out_t, vec2f &out_uv)
+b8 pineda(const Ray &ray, const Triangle &tri, b8 cull,
+          f32 &out_t, vec2f &out_uv)
 {
     // Source:
     // https://www.cs.drexel.edu/~deb39/Classes/Papers/comp175-06-pineda.pdf
@@ -41,7 +42,7 @@ b8 pineda(const Ray &ray, const Triangle &tri, f32 &out_t, vec2f &out_uv)
     return true;
 }
 
-b8 moller_trumbore(const Ray &ray, const Triangle &tri,
+b8 moller_trumbore(const Ray &ray, const Triangle &tri, b8 cull,
                   f32 &out_t, vec2f &out_uv)
 {
     vec3f e0 = tri.V1() - tri.V0();
@@ -52,7 +53,7 @@ b8 moller_trumbore(const Ray &ray, const Triangle &tri,
 
     // If the determinant is negative, the triangle is back-facing
     // If the determinant is close to 0, the ray misses the triangle
-    // if (det < epsilon) { return false; }
+    if (cull && det < epsilon) { return false; }
 
     // If det is close to 0, ray is parallel to triangle
     if (abs(det) < epsilon) { return false; }
@@ -80,7 +81,8 @@ b8 moller_trumbore(const Ray &ray, const Triangle &tri,
     return true;
 }
 
-b8 watertight(const Ray &ray, const Triangle &tri, f32 &out_t, vec2f &out_uv)
+b8 watertight(const Ray &ray, const Triangle &tri, b8 cull,
+              f32 &out_t, vec2f &out_uv)
 {
     // Source:
     // https://jcgt.org/published/0002/01/05/paper.pdf
@@ -173,12 +175,12 @@ b8 watertight(const Ray &ray, const Triangle &tri, f32 &out_t, vec2f &out_uv)
     return true;
 }
 
-b8 test_intersect(const Ray &ray, const Triangle &tri,
+b8 test_intersect(const Ray &ray, const Triangle &tri, b8 cull,
                   f32 &out_t, vec2f &out_uv)
 {
-    // return pineda(ray, tri, out_t, out_uv);
-    return moller_trumbore(ray, tri, out_t, out_uv);
-    // return watertight(ray, tri, out_t, out_uv);
+    // return pineda(ray, tri, cull, out_t, out_uv);
+    return moller_trumbore(ray, tri, cull, out_t, out_uv);
+    // return watertight(ray, tri, cull, out_t, out_uv);
 }
 
 

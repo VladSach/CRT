@@ -9,7 +9,6 @@
 #include "raytracer/shading.h"
 #include "raytracer/raytracer.h"
 
-
 #include "core/JobSystem.h"
 
 namespace crt {
@@ -179,11 +178,11 @@ b8 any_hit_shader(RayPayload &payload, const RenderObject &object)
     return true;
 }
 
-b8 intersection_shader(const Ray &ray, const Triangle &tri,
+b8 intersection_shader(const Ray &ray, const Triangle &tri, b8 cull,
                        f32 &out_t, vec2f &out_uv)
 {
     // currently only ray-triangle intersection
-    return test_intersect(ray, tri, out_t, out_uv);
+    return test_intersect(ray, tri, cull, out_t, out_uv);
 }
 
 } // crt

@@ -32,7 +32,7 @@ constexpr vec3f find_normal(const HitInfo &hit)
 // Texture mapping using barycentric weights
 constexpr vec2f map_texture(const HitInfo &hit)
 {
-    if (hit.material.texture->type == Texture::Type::EDGES) {
+    if (hit.material.texture && hit.material.texture->type == Texture::Type::EDGES) {
         return hit.uv;
     }
 

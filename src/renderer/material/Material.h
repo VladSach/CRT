@@ -17,8 +17,9 @@ struct Material {
     } type = Type::MAX_MATERIAL_TYPE;
 
     b8 is_smooth = false;
+    b8 culling = false;
     f32 ior = 1.f;
-    Texture *texture;
+    Texture *texture = nullptr;
 };
 
 }

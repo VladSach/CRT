@@ -58,7 +58,7 @@ struct Triangle {
  * uv  will contain the coresponding components of barycentric coordinates
 */
 b8 test_intersect(const Ray &ray,
-                  const Triangle &tri,
+                  const Triangle &tri, b8 cull,
                   f32 &out_t, vec2f &out_uv);
 
 } // crt

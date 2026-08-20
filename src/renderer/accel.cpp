@@ -34,7 +34,7 @@ HitInfo simple_traversal(const Ray &ray, RayPayload &payload)
             vec2f uv = {};
 
             // check if intersected
-            if (!intersection_shader(ray, tri, t, uv)) { continue; }
+            if (!intersection_shader(ray, tri, object.material.culling, t, uv)) { continue; }
 
             // skip if not closest hit
             if (t > out.t) { continue; }
@@ -82,7 +82,7 @@ HitInfo accel_traversal(const Ray &ray, RayPayload &payload)
                 vec2f uv = {};
 
                 // check if intersected
-                if (!intersection_shader(ray, info.tri, t, uv)) { continue; }
+                if (!intersection_shader(ray, info.tri, object.material.culling, t, uv)) { continue; }
 
                 // skip if not closest hit
                 if (t > out.t) { continue; }

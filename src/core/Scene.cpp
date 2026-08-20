@@ -194,7 +194,8 @@ void Scene::parse_json(const char *path)
 
         Material &dst_material = materials_.at(i);
         dst_material.type = parse_material(src_material["type"]);
-        dst_material.is_smooth = src_material["smooth_shading"].GetBool();
+        dst_material.is_smooth = parse(src_material, "smooth_shading", false);
+        dst_material.culling = parse(src_material, "backface_culling", false);
 
         switch (dst_material.type) {
         case Material::Type::REFRACTIVE: {
@@ -207,7 +208,7 @@ void Scene::parse_json(const char *path)
                 albedo.name = "Fallback";
                 albedo.albedo.color = parse_vec3f(src_material["albedo"]);
                 textures_.push_back(albedo);
-                dst_material.texture = &textures_.at(textures_.size() - 1);
+                dst_material.texture = &(textures_.at(textures_.size() - 1));
                 continue;
             }
 

@@ -24,7 +24,7 @@ void miss_shader(RayPayload &payload);
 b8 any_hit_shader(RayPayload &payload, const RenderObject &object);
 
 // Defines intersection logic
-b8 intersection_shader(const Ray &ray, const Triangle &tri,
+b8 intersection_shader(const Ray &ray, const Triangle &tri, b8 cull,
                        f32 &out_t, vec2f &out_uv);
 
 } // crt

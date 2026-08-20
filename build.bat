@@ -9,7 +9,7 @@ if /I not "%CONFIG%"=="debug" if /I not "%CONFIG%"=="release" (
 set OUT_DIR=bin
 set BUILD_DIR=build
 
-set EXE_NAME=main
+set EXE_NAME=crt
 
 set INCLUDE_DIRS=/Isrc /Isrc/vendor
 set SOURCE_FILES=src\main.cpp ^
@@ -58,10 +58,8 @@ for /R %BUILD_DIR% %%G in (*.obj) do (
 @link %LINKER_FLAGS% /OUT:%OUT_DIR%/%EXE_NAME%.exe ^
       %OBJ_FILES% 2>&1 | findstr /i "error warning"
 
-if exist "%~dp0build\main.obj" del "%~dp0build\main.obj"
-if exist "%~dp0build\renderer.obj" del "%~dp0build\renderer.obj"
-if exist "%~dp0bin\main.ilk" del "%~dp0bin\main.ilk"
-if exist "%~dp0bin\main.rdi" del "%~dp0bin\main.rdi"
+if exist "%~dp0bin\%EXE_NAME%.ilk" del "%~dp0bin\%EXE_NAME%.ilk"
+if exist "%~dp0bin\%EXE_NAME%.rdi" del "%~dp0bin\%EXE_NAME%.rdi"
 
 if exist "%~dp0build" @RD /S /Q "%~dp0build"
 

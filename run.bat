@@ -24,7 +24,7 @@ robocopy "%VCROOT%\Tools\MSVC\%MSVC_VERSION%\bin\Hostx64\x64" "%~dp0bin" ^
 set "startTime=%time: =0%"
 
 echo Running Raytracer...
-main.exe
+crt.exe "scenes/demo/demo.crtscene" 24
 
 set "endTime=%time: =0%"
 
@@ -42,8 +42,8 @@ call %~dp0tools\notify.bat ^
 REM Counts files in result directory
 for /f %%A in ('dir "%~dp0bin\result" ^| find "File(s)"') do set cnt=%%A
 
-REM If more then one file -> create gif
-if !cnt! GTR 1 ffmpeg -i result\frame_%%04d.ppm result\animation.gif
+REM If more then one file -> create mp4
+if !cnt! GTR 1 ffmpeg -i result\frame_%%04d.ppm result\animation.mp4
 
 popd
 endlocal

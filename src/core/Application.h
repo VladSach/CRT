@@ -10,14 +10,13 @@ public:
     void init();
     void deinit();
 
-    void run();
+    void run(u32 frame_cnt);
 
     void load_scene(const char *path);
 
 private:
     Scene scene_;
 
-    static constexpr u32 frame_cnt = 1;
     static constexpr const char * const filename = "result/frame";
 };
 

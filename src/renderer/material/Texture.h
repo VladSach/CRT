@@ -8,19 +8,19 @@
 namespace crt {
 
 struct AlbedoTexture {
-    vec3f color;
+    vec3f color = {};
 };
 
 struct EdgesTexture {
-    vec3f edge_color;
-    vec3f inner_color;
-    f32 edge_width;
+    vec3f edge_color = {};
+    vec3f inner_color = {};
+    f32 edge_width = 1.f;
 };
 
 struct CheckerTexture {
-    vec3f color_a;
-    vec3f color_b;
-    f32 square_size;
+    vec3f color_a = {};
+    vec3f color_b = {};
+    f32 square_size = 1.f;
 };
 
 struct BitmapTexture {
@@ -35,9 +35,9 @@ struct Texture {
         BITMAP,
 
         MAX_TEXTURE_TYPE
-    } type;
+    } type = Type::MAX_TEXTURE_TYPE;
 
-    const char *name;
+    const char *name = "Noname";
 
     union {
         AlbedoTexture albedo;

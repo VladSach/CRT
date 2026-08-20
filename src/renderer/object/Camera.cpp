@@ -68,6 +68,7 @@ void Camera::pedestal(f32 offset)
     position_ += rotation_ * vec3f({ .0f, offset, .0f });
     // add_relative_offset({ .0f, offset, .0f });
 }
+
 void Camera::dolly(f32 offset)
 {
     position_ += rotation_ * vec3f({ .0f, .0f, offset });

@@ -3,8 +3,6 @@
 #include "renderer/renderer.h"
 #include "utility/serialize.h"
 
-#include <chrono>
-
 namespace crt {
 
 void App::init()
@@ -33,7 +31,7 @@ void App::load_scene(const char *path)
     );
 }
 
-void App::run()
+void App::run(u32 frame_cnt)
 {
     char fname[256];
 
@@ -43,8 +41,16 @@ void App::run()
         "Canvas"
     };
 
+    constexpr f32 move_goal = -19.f;
+    constexpr f32 rotation_goal = 180.f;
+
+    f32 dt = 1.f / static_cast<f32>(frame_cnt <= 1 ? 1.f : frame_cnt - 1);
+
     for (u32 frame = 0; frame < frame_cnt; ++frame) {
-        // f32 dt = 1.f / static_cast<f32>(frame_cnt);
+        if (frame != 0) {
+            scene_.camera().add_world_offset({ .0f, move_goal * dt, .0f });
+            scene_.camera().roll(rotation_goal * dt);
+        }
 
         renderer::update_frame_data(
             scene_.camera().position(),
@@ -52,15 +58,7 @@ void App::run()
             scene_.ctx()
         );
 
-        auto t0 = std::chrono::steady_clock::now();
-
         renderer::render(ppm);
-
-        auto t1 = std::chrono::steady_clock::now();
-
-        f64 us = std::chrono::duration<f64, std::micro>(t1 - t0).count();
-
-        std::cout << "Execution time: " << us / 1'000'000.f << " seconds" << '\n';
 
         std::snprintf(fname, sizeof(fname), "%s_%04u.ppm", filename, frame);
         serialize(ppm, fname);

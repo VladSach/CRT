@@ -2,7 +2,6 @@
 #define CRT_MAT3F_H
 
 #include "math/vec3f.h"
-#include "math/vec4f.h"
 
 namespace crt {
 
