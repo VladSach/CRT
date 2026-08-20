@@ -94,14 +94,6 @@ void render(Image &canvas)
 
     vec3f final_color = {};
 
-    // for (u32 row = 0; row < canvas.height(); ++row) {
-    //     for (u32 col = 0; col < canvas.width(); ++col) {
-    //         final_color = shade(col, row);
-    //         final_color = postprocess(final_color);
-    //         canvas.set_pixel(col, row, remap_1_to_255(final_color));
-    //     }
-    // }
-
     assign_job(ctx.buckets, [&](const Bucket &bucket) {
         for (u32 row = 0; row < bucket.h; ++row) {
             for (u32 col = 0; col < bucket.w; ++col) {

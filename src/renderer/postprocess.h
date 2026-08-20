@@ -41,10 +41,10 @@ constexpr vec3f postprocess(const vec3f &pixel)
 {
     vec3f out = {};
 
-    auto adjust_exposure = [](vec3f color, f32 EV100) {
-        f32 l_max = (78.f / (.65f * 100.f)) * pow(2.f, EV100);
-        return color * (1.f / l_max);
-    };
+    // auto adjust_exposure = [](vec3f color, f32 EV100) {
+    //     f32 l_max = (78.f / (.65f * 100.f)) * pow(2.f, EV100);
+    //     return color * (1.f / l_max);
+    // };
 
     auto correct_gamma = [](vec3f color, f32 gamma) -> vec3f {
         f32 inv_gamma = 1.f / gamma;
@@ -55,7 +55,8 @@ constexpr vec3f postprocess(const vec3f &pixel)
         };
     };
 
-    out = adjust_exposure(pixel, 1.f);
+    constexpr f32 exposure_ev = -1.f;
+    out = pixel * pow(2.f, exposure_ev);
     out = aces_hdr_to_ldr(out);
     out = correct_gamma(out, 2.2f);
 

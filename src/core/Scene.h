@@ -18,7 +18,6 @@ public:
 
 public:
     void parse_json(const char *path);
-    void prepare_ctx();
 
 public:
     constexpr Camera& camera() { return camera_; }

@@ -3,6 +3,8 @@
 #include "renderer/renderer.h"
 #include "utility/serialize.h"
 
+#include <chrono>
+
 namespace crt {
 
 void App::init()
@@ -29,8 +31,6 @@ void App::load_scene(const char *path)
         scene_.settings().bg_color,
         scene_.settings().bucket_size
     );
-
-    scene_.prepare_ctx();
 }
 
 void App::run()
@@ -52,7 +52,15 @@ void App::run()
             scene_.ctx()
         );
 
+        auto t0 = std::chrono::steady_clock::now();
+
         renderer::render(ppm);
+
+        auto t1 = std::chrono::steady_clock::now();
+
+        f64 us = std::chrono::duration<f64, std::micro>(t1 - t0).count();
+
+        std::cout << "Execution time: " << us / 1'000'000.f << " seconds" << '\n';
 
         std::snprintf(fname, sizeof(fname), "%s_%04u.ppm", filename, frame);
         serialize(ppm, fname);

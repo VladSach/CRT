@@ -38,21 +38,32 @@ struct Box {
 // Slab method
 constexpr b8 test_intersect(const Ray &ray, const Box &box, f32 max_t)
 {
-    vec2f t_minmax = { 0.f, max_t };
+    f32 t_min = .0f;
+    f32 t_max = max_t;
+
     for (u32 axis = 0; axis < 3; ++axis) {
         f32 inv_d = 1.f / ray.dir[axis];
 
-        f32 t_min = (box.min[axis] - ray.origin[axis]) * inv_d;
-        f32 t_max = (box.max[axis] - ray.origin[axis]) * inv_d;
+        f32 t0 = (box.min[axis] - ray.origin[axis]) * inv_d;
+        f32 t1 = (box.max[axis] - ray.origin[axis]) * inv_d;
 
-        if (inv_d < .0f) { std::swap(t_min, t_max); }
+        if (inv_d < .0f) { std::swap(t0, t1); }
 
-        t_min = std::max(t_minmax[0], t_min);
-        t_max = std::min(t_minmax[1], t_max);
+        t_min = std::max(t_min, t0);
+        t_max = std::min(t_max, t1);
 
         if (t_max <= t_min) { return false; }
     }
 
+    return true;
+}
+
+constexpr b8 test_overlap(const Box &a, const Box &b)
+{
+    for (u32 axis = 0; axis < 3; ++axis) {
+        if (a.min[axis] > b.max[axis]) { return false; }
+        if (a.max[axis] < b.min[axis]) { return false; }
+    }
     return true;
 }
 

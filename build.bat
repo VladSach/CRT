@@ -17,6 +17,7 @@ set SOURCE_FILES=src\main.cpp ^
     src\core\filesystem.cpp ^
     src\core\Application.cpp ^
     src\renderer\accel.cpp ^
+    src\renderer\KDtree.cpp ^
     src\renderer\renderer.cpp ^
     src\renderer\object\Camera.cpp ^
     src\renderer\raytracer\shading.cpp ^

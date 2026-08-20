@@ -16,39 +16,6 @@
 
 namespace crt {
 
-Box compute_triangle_aabb(const Triangle &tri)
-{
-    Box box;
-    box.expand(tri.V0());
-    box.expand(tri.V1());
-    box.expand(tri.V2());
-    return box;
-}
-
-Box compute_object_aabb(const RenderObject &object)
-{
-    Box box;
-    for (u32 i = 0; i < object.mesh.indices.size(); i += 3) {
-        Triangle tri = {
-            object.mesh.vertices[object.mesh.indices[i]],
-            object.mesh.vertices[object.mesh.indices[i + 1]],
-            object.mesh.vertices[object.mesh.indices[i + 2]],
-        };
-        box.merge(compute_triangle_aabb(tri));
-    }
-    return box;
-}
-
-void Scene::prepare_ctx()
-{
-    Box scene_bounds;
-    for (auto &object : world_.objects) {
-        object.aabb = compute_object_aabb(object);
-        scene_bounds.merge(object.aabb);
-    }
-    world_.bounds = scene_bounds;
-}
-
 f32 parse(const rapidjson::Value &obj, const char *key, f32 fallback)
 {
     if (obj.HasMember(key) && obj[key].IsNumber()) {
@@ -75,7 +42,6 @@ b8 parse(const rapidjson::Value &obj, const char *key, b8 fallback)
     // LOG_WARN("Couldn't find/parse value", key, "using default");
     return fallback;
 }
-
 
 void Scene::parse_json(const char *path)
 {
@@ -141,7 +107,7 @@ void Scene::parse_json(const char *path)
     settings_.bg_color = parse_vec3f(bg);
     settings_.size[0] = parse(img_settings, "width", 800.f);
     settings_.size[1] = parse(img_settings, "height", 600.f);
-    settings_.bucket_size = (u32)parse(img_settings, "bucket_size", 32.f);
+    settings_.bucket_size = parse(img_settings, "bucket_size", 32u);
 
     // Get Camera setup
     const rapidjson::Value &cam_matrix   = doc["camera"]["matrix"];
@@ -166,13 +132,14 @@ void Scene::parse_json(const char *path)
     }
 
     // Get Textures
-    const rapidjson::Value &src_textures = doc["textures"];
-    ALWAYS_ASSERT(src_textures.IsArray());
+    const rapidjson::Value *src_textures = nullptr;
+    if (doc.HasMember("textures") && doc["textures"].IsArray()) {
+        src_textures = &doc["textures"];
+        textures_.reserve(src_textures->Size());
+    }
 
-    textures_.reserve(src_textures.Size());
-
-    for (u32 i = 0; i < src_textures.Size(); ++i) {
-        const rapidjson::Value &src_texture = src_textures[i];
+    for (u32 i = 0; i < textures_.capacity(); ++i) {
+        const rapidjson::Value &src_texture = (*src_textures)[i];
 
         Texture dst_texture = {};
         dst_texture.name = src_texture["name"].GetString();
@@ -216,15 +183,16 @@ void Scene::parse_json(const char *path)
     }
 
     // Get Materials
-    const rapidjson::Value &src_mats = doc["materials"];
-    ALWAYS_ASSERT(src_mats.IsArray());
+    const rapidjson::Value *src_mats = nullptr;
+    if (doc.HasMember("materials") && doc["materials"].IsArray()) {
+        src_mats = &doc["materials"];
+        materials_.resize(src_mats->Size());
+    }
 
-    materials_.reserve(src_mats.Size());
+    for (u32 i = 0; i < materials_.size(); ++i) {
+        const rapidjson::Value &src_material = (*src_mats)[i];
 
-    for (u32 i = 0; i < src_mats.Size(); ++i) {
-        const rapidjson::Value &src_material = src_mats[i];
-
-        Material dst_material = {};
+        Material &dst_material = materials_.at(i);
         dst_material.type = parse_material(src_material["type"]);
         dst_material.is_smooth = src_material["smooth_shading"].GetBool();
 
@@ -233,14 +201,22 @@ void Scene::parse_json(const char *path)
             dst_material.ior = src_material["ior"].GetFloat();
         } break;
         default:
+            if (src_material["albedo"].IsArray()) {
+                Texture albedo = {};
+                albedo.type = Texture::Type::ALBEDO;
+                albedo.name = "Fallback";
+                albedo.albedo.color = parse_vec3f(src_material["albedo"]);
+                textures_.push_back(albedo);
+                dst_material.texture = &textures_.at(textures_.size() - 1);
+                continue;
+            }
+
             for (auto &tex : textures_) {
                 if (!strcmp(tex.name, src_material["albedo"].GetString())) {
                     dst_material.texture = &tex;
                 }
             }
         }
-
-        materials_.push_back(dst_material);
     }
 
     // Get Meshes
@@ -251,7 +227,7 @@ void Scene::parse_json(const char *path)
         const rapidjson::Value &src_mesh = objects[i];
         Mesh dst_mesh;
 
-        u32 mat_idx = src_mesh["material_index"].GetUint();
+        u32 mat_idx = parse(src_mesh, "material_index", 0u);
 
         dst_mesh.vertices.resize(src_mesh["vertices"].Size() / 3);
 

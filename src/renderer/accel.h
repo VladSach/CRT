@@ -6,7 +6,7 @@
 
 namespace crt {
 
-// TODO: an actual acceleration structure
+// Creates acceleartion structure from scene geometry
 void set_accel(const std::vector<RenderObject> &objects);
 
 HitInfo traversal_loop(const Ray &ray, RayPayload &payload);
