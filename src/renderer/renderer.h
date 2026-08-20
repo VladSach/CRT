@@ -7,7 +7,7 @@
 
 namespace crt::renderer {
 
-void init(f32 width, f32 height, const vec3f &background_color);
+void init(f32 width, f32 height, const vec3f &background, u32 bucket_size);
 void deinit();
 
 void render(Image &canvas);
@@ -17,7 +17,7 @@ void update_frame_data(
     const DrawContext &world);
 
 // Accepts bitfield with only one mode
-// if multiple modes are on, only the first one will be rendered 
+// if multiple modes are on, only the first one will be rendered
 void set_debug(u8 mode);
 
 } // crt::renderer

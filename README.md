@@ -1,15 +1,13 @@
 # Chaos Ray Tracer
-## Homework 12 - Textures
-Simple topic of texture mapping and homework overall if not for a lot of refactoring I did in this one.
+## Homework 13 - Optimizations 01
+All tests were run on `AMD Ryzen 9 6900HS` with 8 cores. Compiled with `MSVC 19.44.35225`.
 
-| ![HW12 Scene 1](assets/showcase/hw12_0.png) | ![HW12 Scene 2](assets/showcase/hw12_1.png)
-| ------- | ------- |
-| Scene 1 | Scene 2 |
+| Optimization       | Render time in seconds |
+| :----------------: | ---------------------: |
+| Build in debug*    |                 6495.2 |
+| Build in release** |                  313.8 |
+| Buckets rendering  |                   32.1 |
+| Bouding boxes      |                   26.4 |
 
-| ![HW12 Scene 3](assets/showcase/hw12_2.png) | ![HW12 Scene 4](assets/showcase/hw12_3.png)
-| ------- | ------- |
-| Scene 3 | Scene 4 |
-
-| ![HW12 Scene 5](assets/showcase/hw12_4.png) |
-| ------- |
-| Scene 5 |
+*: `/EHsc /W4 /Z7 /std:c++17`
+**: `/O2 /EHsc /std:c++17`

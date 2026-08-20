@@ -3,14 +3,21 @@
 #include "debug.h"
 #include "accel.h"
 #include "common.h"
+#include "postprocess.h"
 #include "primitive/Ray.h"
 #include "material/bxdf.h"
 #include "raytracer/shading.h"
 #include "raytracer/raytracer.h"
 
-#include <vector>
+
+#include "core/JobSystem.h"
 
 namespace crt {
+
+struct Bucket {
+    u32 x, y; // top-left coordinate
+    u32 w, h; // dimensions
+};
 
 static struct RenderContext {
     vec2f resolution;
@@ -28,18 +35,17 @@ static struct RenderContext {
         const DrawContext *world = nullptr;
     } frame_data;
 
-    b8 debug_uv;
-    b8 debug_depth;
-    b8 debug_normal;
-
     u8 debug;
+
+    std::vector<Bucket> buckets;
 } ctx;
 
 namespace renderer {
 
+// Returns value in a 0-1 range
 vec3f shade(u32 x, u32 y);
 
-void init(f32 width, f32 height, const vec3f &background_color)
+void init(f32 width, f32 height, const vec3f &background_color, u32 bucket_size)
 {
     ctx.resolution = { width, height };
     ctx.is_landscape = width >= height;
@@ -49,11 +55,16 @@ void init(f32 width, f32 height, const vec3f &background_color)
 
     ctx.max_depth = 7;
 
-    u8 debug_mode = 0;
-    // debug_mode |= static_cast<u8>(DebugMode::UV);
-    // debug_mode |= static_cast<u8>(DebugMode::DEPTH);
-    // debug_mode |= static_cast<u8>(DebugMode::NORMAL);
-    set_debug(debug_mode);
+    for (u32 x = 0; x < width; x += bucket_size) {
+        for (u32 y = 0; y < height; y += bucket_size) {
+            Bucket b;
+            b.x = x;
+            b.y = y;
+            b.w = min(bucket_size, static_cast<u32>(width) - x);
+            b.h = min(bucket_size, static_cast<u32>(height) - y);
+            ctx.buckets.push_back(b);
+        }
+    }
 }
 
 void deinit()
@@ -83,16 +94,28 @@ void render(Image &canvas)
 
     vec3f final_color = {};
 
-    for (u32 row = 0; row < canvas.height(); ++row) {
-        for (u32 col = 0; col < canvas.width(); ++col) {
-            final_color = shade(col, row);
-            // final_color = postprocess(final_color);
-            canvas.set_pixel(col, row, remap_1_to_255(final_color));
+    // for (u32 row = 0; row < canvas.height(); ++row) {
+    //     for (u32 col = 0; col < canvas.width(); ++col) {
+    //         final_color = shade(col, row);
+    //         final_color = postprocess(final_color);
+    //         canvas.set_pixel(col, row, remap_1_to_255(final_color));
+    //     }
+    // }
+
+    assign_job(ctx.buckets, [&](const Bucket &bucket) {
+        for (u32 row = 0; row < bucket.h; ++row) {
+            for (u32 col = 0; col < bucket.w; ++col) {
+                u32 x = bucket.x + col;
+                u32 y = bucket.y + row;
+
+                final_color = shade(x, y);
+                final_color = postprocess(final_color);
+                canvas.set_pixel(x, y, remap_1_to_255(final_color));
+            }
         }
-    }
+    });
 }
 
-// Returns value in a 0-1 range
 vec3f shade(u32 x, u32 y)
 {
     vec2f coord = { static_cast<f32>(x), static_cast<f32>(y) };

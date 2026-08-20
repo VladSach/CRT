@@ -12,7 +12,7 @@ namespace crt {
 void trace_ray(const Ray &ray, RayPayload &payload);
 
 // Dispatches rays
-void ray_generation_shader();
+// void ray_generation_shader();
 
 // Defines behavior when ray hits geometry
 void closest_hit_shader(const Ray &ray, RayPayload &pload, const HitInfo &hit);
@@ -20,13 +20,12 @@ void closest_hit_shader(const Ray &ray, RayPayload &pload, const HitInfo &hit);
 // Defines behavior when ray misses geometry
 void miss_shader(RayPayload &payload);
 
-// 
+// Defines logic for transparent geometry
 b8 any_hit_shader(RayPayload &payload, const RenderObject &object);
 
 // Defines intersection logic
 b8 intersection_shader(const Ray &ray, const Triangle &tri,
                        f32 &out_t, vec2f &out_uv);
-
 
 } // crt
 

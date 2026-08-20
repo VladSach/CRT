@@ -1,6 +1,7 @@
 #include "accel.h"
 
 #include "raytracer/raytracer.h"
+#include "renderer/primitive/Box.h"
 
 namespace crt {
 
@@ -16,6 +17,9 @@ HitInfo traversal_loop(const Ray &ray, RayPayload &payload)
     HitInfo out;
 
     for (auto &object : *accel) {
+        // check agains accel
+        if (!test_intersect(ray, object.aabb, out.t)) { continue; }
+
         for (u32 i = 0; i < object.mesh.indices.size(); i += 3) {
             Triangle tri = {
                 object.mesh.vertices[object.mesh.indices[i]],

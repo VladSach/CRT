@@ -13,10 +13,12 @@ public:
     struct Settings {
         vec3f bg_color = { .0f, .0f, .0f };
         vec2f size = { 800, 600 };
+        u32 bucket_size = 0;
     };
 
 public:
     void parse_json(const char *path);
+    void prepare_ctx();
 
 public:
     constexpr Camera& camera() { return camera_; }
@@ -32,6 +34,7 @@ private:
     std::vector<Image> images_;
     std::vector<Texture> textures_;
     std::vector<Material> materials_;
+    std::vector<Mesh> meshes_;
 
     DrawContext world_;
 };

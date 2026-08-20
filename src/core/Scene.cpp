@@ -3,6 +3,7 @@
 #include "filesystem.h"
 #include "utility/assert.h"
 #include "utility/to_string.h"
+#include "renderer/primitive/Triangle.h"
 
 // To silence warnings
 // https://github.com/Tencent/rapidjson/issues/1131
@@ -14,6 +15,67 @@
 #include "vendor/stb/stb_image.h"
 
 namespace crt {
+
+Box compute_triangle_aabb(const Triangle &tri)
+{
+    Box box;
+    box.expand(tri.V0());
+    box.expand(tri.V1());
+    box.expand(tri.V2());
+    return box;
+}
+
+Box compute_object_aabb(const RenderObject &object)
+{
+    Box box;
+    for (u32 i = 0; i < object.mesh.indices.size(); i += 3) {
+        Triangle tri = {
+            object.mesh.vertices[object.mesh.indices[i]],
+            object.mesh.vertices[object.mesh.indices[i + 1]],
+            object.mesh.vertices[object.mesh.indices[i + 2]],
+        };
+        box.merge(compute_triangle_aabb(tri));
+    }
+    return box;
+}
+
+void Scene::prepare_ctx()
+{
+    Box scene_bounds;
+    for (auto &object : world_.objects) {
+        object.aabb = compute_object_aabb(object);
+        scene_bounds.merge(object.aabb);
+    }
+    world_.bounds = scene_bounds;
+}
+
+f32 parse(const rapidjson::Value &obj, const char *key, f32 fallback)
+{
+    if (obj.HasMember(key) && obj[key].IsNumber()) {
+        return obj[key].GetFloat();
+    }
+    // LOG_WARN("Couldn't find/parse value", key, "using default");
+    return fallback;
+}
+
+u32 parse(const rapidjson::Value &obj, const char *key, u32 fallback)
+{
+    if (obj.HasMember(key) && obj[key].IsNumber()) {
+        return obj[key].GetUint();
+    }
+    // LOG_WARN("Couldn't find/parse value", key, "using default");
+    return fallback;
+}
+
+b8 parse(const rapidjson::Value &obj, const char *key, b8 fallback)
+{
+    if (obj.HasMember(key) && obj[key].IsBool()) {
+        return obj[key].GetBool();
+    }
+    // LOG_WARN("Couldn't find/parse value", key, "using default");
+    return fallback;
+}
+
 
 void Scene::parse_json(const char *path)
 {
@@ -74,9 +136,12 @@ void Scene::parse_json(const char *path)
     const rapidjson::Value &bg = doc["settings"]["background_color"];
     ALWAYS_ASSERT(bg.IsArray() && bg.Size() == 3);
 
+    const rapidjson::Value &img_settings = doc["settings"]["image_settings"];
+
     settings_.bg_color = parse_vec3f(bg);
-    settings_.size[0] = doc["settings"]["image_settings"]["width"].GetFloat();
-    settings_.size[1] = doc["settings"]["image_settings"]["height"].GetFloat();
+    settings_.size[0] = parse(img_settings, "width", 800.f);
+    settings_.size[1] = parse(img_settings, "height", 600.f);
+    settings_.bucket_size = (u32)parse(img_settings, "bucket_size", 32.f);
 
     // Get Camera setup
     const rapidjson::Value &cam_matrix   = doc["camera"]["matrix"];
@@ -199,13 +264,15 @@ void Scene::parse_json(const char *path)
                 src_mesh["vertices"][v + 2].GetFloat(),
             };
 
-            vertex.tc = {
+            vertex.tc =
+                (src_mesh.HasMember("uvs") && src_mesh["uvs"].IsObject()) ?
+            vec2f {
                 src_mesh["uvs"][v].GetFloat(),
                 src_mesh["uvs"][v + 1].GetFloat(),
                 // we don't render env. maps or volume textures,
                 // so no need for third coordinate
                 // src_mesh["uvs"][v + 2].GetFloat(),
-            };
+            } : vec2f { .0f, .0f };
         }
 
         // Triangulated model
